@@ -7,6 +7,17 @@ always been documented as ISO 3166-1 alpha-2, and brewer.countryCode and
 brewer_lead.countryCode follow it. Validation is by membership in this list,
 not by shape -- "ZZ" is two uppercase letters and not a country.
 
+One named exception: XK, Kosovo. ISO has never assigned Kosovo a code, and the
+only ISO answer (RS) is disputed and is not what a Kosovar brewery says about
+itself. XK sits in ISO's user-assigned range and is the de facto code: the EU,
+Unicode CLDR, Google, libphonenumber and Stripe all use it. It is the only
+place where no assigned code is a correct answer -- Canary Islands, Ceuta,
+Ascension and the like belong to a country that has one (ES, SH, ...), and
+unrecognised states with no code anywhere (Northern Cyprus, Somaliland) take
+the recognised state's. Decided 2026-12-08 for Birra Peja. Do not open the
+user-assigned ranges (AA, QM-QZ, XA-XZ, ZZ): name each exception here, in
+CODES and in NOT_ISO, so membership still means something.
+
 Short names are the ISO English short names (title case), which is what the
 public docs promise for country_short_name. A frontend that wants a friendlier
 label ("South Korea") maps from the code; the code is the stored fact.
@@ -260,6 +271,7 @@ class CountryCode {
         'VU' => 'Vanuatu',
         'WF' => 'Wallis and Futuna',
         'WS' => 'Samoa',
+        'XK' => 'Kosovo',               // not ISO-assigned: see NOT_ISO
         'YE' => 'Yemen',
         'YT' => 'Mayotte',
         'ZA' => 'South Africa',
@@ -267,8 +279,11 @@ class CountryCode {
         'ZW' => 'Zimbabwe'
     );
 
+    /* The keys of CODES that ISO 3166-1 has not assigned, accepted by name. */
+    const NOT_ISO = array('XK');
+
     /* Trim and uppercase a submitted code. Returns the two-letter code when it
-       is an assigned ISO 3166-1 alpha-2 code, else null. Whitespace-only and
+       is an assigned ISO 3166-1 alpha-2 code (or a NOT_ISO exception), else null. Whitespace-only and
        null come back null too, so a caller can treat "absent" and "garbage"
        the same way or differently as it likes. */
     public static function normalize($code){
