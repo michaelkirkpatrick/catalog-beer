@@ -1,0 +1,82 @@
+/* ============================ brewery map (/map) ============================
+   mp-* = map page. Layout plus the page's three pieces that sit ON the map:
+   the search bar (top), the pin card (bottom) and the "you are here" dot. The
+   bar and the card are pushed into map.controls by brewery-map.js, so they stay
+   visible in desktop fullscreen; they are styled here, not by Google.
+
+   Phones (under 992px, Bootstrap's lg): the map IS the page. No box, no footer,
+   no page scroll, so one-finger panning has nothing to fight with — see the
+   gestureHandling note in brewery-map.js. iPhone Safari has no Fullscreen API,
+   so this layout is the only full-screen map an iPhone user ever gets.
+   svh, not vh: 100vh is the height with the URL bar hidden, so it runs under
+   the bar while it shows; svh always fits. vh stays as the fallback. */
+
+.mp-map { height: 600px; width: 100%; border: 1px solid var(--cb-line-2); border-radius: var(--cb-radius-lg); }
+
+@media (max-width: 991px) {
+    html:has(.mp-page), .mp-page { height: 100vh; height: 100svh; overflow: hidden; }
+    .mp-page { display: flex; flex-direction: column; }
+    /* navbar.html carries an inline margin-bottom:1rem; flush the map to it */
+    .mp-page > .cb-nav { margin-bottom: 0 !important; }
+    .mp-page > .container-fluid { flex: 1 1 auto; min-height: 0; padding: 0; }
+    .mp-page .mp-map { height: 100%; border: 0; border-radius: 0; }
+    .mp-page > .cb-footer { display: none; }
+}
+
+/* ---- search bar: one field + "Near me" ---- */
+.mp-bar { box-sizing: border-box; width: min(28rem, calc(100vw - 1.5rem)); margin-top: var(--cb-space-3);
+          font-family: var(--cb-sans); }
+.mp-bar__row { display: flex; gap: var(--cb-space-2); }
+.mp-bar__field { position: relative; flex: 1 1 auto; min-width: 0; }
+/* 16px+ text: iOS Safari zooms the page into any input smaller than that */
+.mp-bar__input { box-sizing: border-box; width: 100%; height: 2.75rem; font-family: var(--cb-sans); font-size: var(--cb-fs-base);
+                 color: var(--cb-ink); background: var(--cb-white); border: 1px solid var(--cb-line-2);
+                 border-radius: var(--cb-radius-md); padding: 0 var(--cb-space-3); box-shadow: var(--cb-shadow-md); }
+.mp-bar__input:focus { outline: 0; border-color: var(--cb-amber-deep); box-shadow: var(--cb-focus), var(--cb-shadow-md); }
+.mp-bar__input::-webkit-search-cancel-button { cursor: pointer; }
+.mp-bar__near { flex: 0 0 auto; height: 2.75rem; min-width: 2.75rem; justify-content: center; background: var(--cb-white);
+                box-shadow: var(--cb-shadow-md); }
+.mp-bar__near[aria-busy="true"] { color: var(--cb-muted); }
+.mp-bar__near svg { width: 1.1rem; height: 1.1rem; flex: 0 0 auto; }
+@media (max-width: 420px) { .mp-bar__near-text { display: none; } }
+
+.mp-bar__msg { margin-top: var(--cb-space-2); padding: var(--cb-space-2) var(--cb-space-3); font-size: var(--cb-fs-sm);
+               color: var(--cb-ink-2); background: var(--cb-warn-bg); border: 1px solid var(--cb-warn-border);
+               border-radius: var(--cb-radius-md); box-shadow: var(--cb-shadow-sm); }
+
+/* brewer suggestions under the field */
+.mp-suggest { position: absolute; left: 0; right: 0; top: calc(100% + var(--cb-space-1)); margin: 0; padding: var(--cb-space-1) 0;
+              list-style: none; background: var(--cb-white); border: 1px solid var(--cb-line-2);
+              border-radius: var(--cb-radius-md); box-shadow: var(--cb-shadow-lg); max-height: 16rem; overflow-y: auto; }
+.mp-suggest__item { padding: var(--cb-space-2) var(--cb-space-3); min-height: 2.75rem; box-sizing: border-box;
+                    display: flex; flex-direction: column; justify-content: center; cursor: pointer; }
+.mp-suggest__item.is-active, .mp-suggest__item:hover { background: var(--cb-paper-2); }
+.mp-suggest__name { font-size: var(--cb-fs-base); color: var(--cb-ink); }
+.mp-suggest__meta { font-size: var(--cb-fs-xs); color: var(--cb-muted); }
+.mp-suggest__place { font-size: var(--cb-fs-sm); color: var(--cb-ink-2); border-top: 1px solid var(--cb-line); }
+
+/* ---- pin card: replaces the InfoWindow ---- */
+.mp-card { box-sizing: border-box; position: relative; width: min(24rem, calc(100vw - 1.5rem));
+           margin-bottom: var(--cb-space-8); padding: var(--cb-space-4) var(--cb-space-4) var(--cb-space-3);
+           background: var(--cb-white); border: 1px solid var(--cb-line-2); border-radius: var(--cb-radius-lg);
+           box-shadow: var(--cb-shadow-lg); font-family: var(--cb-sans); }
+.mp-card[hidden] { display: none; }
+.mp-card .cb-mappop { padding-right: 2.5rem; }
+.mp-card__dist { margin-top: var(--cb-space-1); font-size: var(--cb-fs-xs); color: var(--cb-muted); }
+.mp-card__step { display: inline-flex; align-items: center; min-height: 2.75rem; margin: 0 0 calc(-1 * var(--cb-space-2));
+                 padding: 0; border: 0; background: none; font-family: var(--cb-sans); font-size: var(--cb-fs-sm);
+                 color: var(--cb-link); cursor: pointer; }
+.mp-card__step:hover { color: var(--cb-link-hover); text-decoration: underline; }
+.mp-card__step[hidden] { display: none; }
+.mp-card__actions { display: flex; gap: var(--cb-space-2); margin-top: var(--cb-space-3); }
+.mp-card__actions .cb-btn { flex: 1 1 0; justify-content: center; min-height: 2.75rem; box-sizing: border-box; }
+/* 44px: Apple's minimum touch target */
+.mp-card__close { position: absolute; top: var(--cb-space-1); right: var(--cb-space-1); width: 2.75rem; height: 2.75rem;
+                  display: flex; align-items: center; justify-content: center; padding: 0; border: 0;
+                  background: transparent; color: var(--cb-muted); border-radius: var(--cb-radius-md); cursor: pointer; }
+.mp-card__close:hover { color: var(--cb-ink); background: var(--cb-paper-2); }
+.mp-card__close svg { width: 1.25rem; height: 1.25rem; }
+
+/* ---- you are here ---- */
+.mp-here { width: 1.1rem; height: 1.1rem; border-radius: var(--cb-radius-circle); background: var(--cb-link);
+           border: 3px solid var(--cb-white); box-shadow: var(--cb-focus), var(--cb-shadow-md); transform: translateY(50%); }
