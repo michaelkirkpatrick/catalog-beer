@@ -124,7 +124,18 @@ echo $htmlHead->html;
                     bounds.extend(position);
                     return marker;
                 });
-                new markerClusterer.MarkerClusterer({ map: map, markers: markers });
+                // Viewport algorithm, not the default: the default clusters the
+                // whole world, so zooming in splits every cluster on the planet
+                // into pins and puts them all in the DOM. Over San Diego at zoom
+                // 14 that was 2,905 of 3,079 markers and 2-second frames; this
+                // keeps it to what's on screen (+60px), ~20-80 markers and
+                // ~35ms frames at every zoom (measured in Safari, 8 Dec 2026).
+                // maxZoom 15: past it, pins stop clustering and show singly.
+                new markerClusterer.MarkerClusterer({
+                    map: map,
+                    markers: markers,
+                    algorithm: new markerClusterer.SuperClusterViewportAlgorithm({ viewportPadding: 60, maxZoom: 15 })
+                });
                 map.fitBounds(bounds);
             }
             </script>
