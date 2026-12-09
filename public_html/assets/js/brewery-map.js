@@ -219,7 +219,14 @@
         actions.append(cardOpen, cardPage);
 
         card.append(close, cardBody, cardDist, cardStep, actions);
-        return card;
+        // Google places a BOTTOM_CENTER control from the width it measures
+        // when the control is added. The card starts hidden, so on its own it
+        // measured 0 wide and sat with its left edge at the middle of the map,
+        // half off the screen on a phone. The wrapper is never hidden and
+        // always has the card's width; only the card inside comes and goes.
+        var wrap = el('div', 'mp-cardwrap');
+        wrap.append(card);
+        return wrap;
     }
 
     // ------------------------------------------------------------ near me

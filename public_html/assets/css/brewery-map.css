@@ -56,7 +56,8 @@
 .mp-suggest__place { font-size: var(--cb-fs-sm); color: var(--cb-ink-2); border-top: 1px solid var(--cb-line); }
 
 /* ---- pin card: replaces the InfoWindow ---- */
-.mp-card { box-sizing: border-box; position: relative; width: min(24rem, calc(100vw - 1.5rem));
+.mp-cardwrap { width: min(24rem, calc(100vw - 1.5rem)); }
+.mp-card { box-sizing: border-box; position: relative; width: 100%;
            margin-bottom: var(--cb-space-8); padding: var(--cb-space-4) var(--cb-space-4) var(--cb-space-3);
            background: var(--cb-white); border: 1px solid var(--cb-line-2); border-radius: var(--cb-radius-lg);
            box-shadow: var(--cb-shadow-lg); font-family: var(--cb-sans); }
