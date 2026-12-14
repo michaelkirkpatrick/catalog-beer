@@ -20,6 +20,12 @@ Usage:
     // $results = decoded array of result objects (one per query), or null.
     // Check $search->error / $search->errorMsg after calls.
 
+Every request carries an X-Algolia-UserToken (userToken() below) so
+Algolia's analytics count visitors, not one: the queries all leave from this
+server, and without a token Algolia counts users by IP -- the box's own. The
+token is a keyed hash of the visitor's address that changes every day; the
+address itself is never sent (privacy.php says so).
+
 Failures are logged (C23-C25) and return null — the page degrades to an
 inline "search is temporarily unavailable" notice, never a broken page.
 --- */
@@ -46,6 +52,39 @@ class Search {
     }
 
     private $filename = 'Search.class.php';
+
+    /**
+     * The Algolia user token for a visitor: an HMAC of their network under a
+     * key that changes every day, so analytics can tell one visitor from the
+     * next without Algolia ever holding an IP address, and tomorrow's token
+     * cannot be linked to today's. Returns '' when there is no address (CLI)
+     * or no secret to key the hash with; the request then carries no token.
+     *
+     * IPv6 is reduced to its /64: privacy extensions rotate the low 64 bits
+     * during a day, which would count one visitor as several.
+     *
+     * The key is derived from RECAPTCHA_SECRET_KEY, as the form stamps are
+     * (helpers/antispam.php), so no new secret is needed and none is stored.
+     * Algolia allows [a-zA-Z0-9_-] up to 129 characters; this is 34.
+     *
+     * @param string $ip  the visitor's address
+     * @param string $day the date in Y-m-d (the site's timezone)
+     * @return string
+     */
+    public static function userToken(string $ip, string $day): string {
+        if($ip === '' || !defined('RECAPTCHA_SECRET_KEY') || RECAPTCHA_SECRET_KEY === ''){
+            return '';
+        }
+        $packed = @inet_pton($ip);
+        if($packed === false){
+            return '';
+        }
+        if(strlen($packed) === 16 && substr($packed, 0, 12) !== str_repeat("\0", 10) . "\xff\xff"){
+            $packed = substr($packed, 0, 8);
+        }
+        $key = hash('sha256', 'cb-algolia-user|' . $day . '|' . RECAPTCHA_SECRET_KEY);
+        return 'v-' . substr(hash_hmac('sha256', $packed, $key), 0, 32);
+    }
 
     /*
     Run one or more queries against the `catalog` index in a single request.
@@ -82,6 +121,16 @@ class Search {
             );
         }
 
+        $headers = array(
+            'X-Algolia-Application-Id: ' . ALGOLIA_APPLICATION_ID,
+            'X-Algolia-API-Key: ' . ALGOLIA_SEARCH_API_KEY,
+            'Content-Type: application/json'
+        );
+        $userToken = self::userToken($_SERVER['REMOTE_ADDR'] ?? '', date('Y-m-d'));
+        if($userToken !== ''){
+            $headers[] = 'X-Algolia-UserToken: ' . $userToken;
+        }
+
         // DSN host — Algolia's managed round-robin for search traffic
         $url = 'https://' . ALGOLIA_APPLICATION_ID . '-dsn.algolia.net/1/indexes/*/queries';
 
@@ -92,11 +141,7 @@ class Search {
             CURLOPT_RETURNTRANSFER => true,
             CURLOPT_POST => true,
             CURLOPT_POSTFIELDS => json_encode(array('requests'=>$requests)),
-            CURLOPT_HTTPHEADER => array(
-                'X-Algolia-Application-Id: ' . ALGOLIA_APPLICATION_ID,
-                'X-Algolia-API-Key: ' . ALGOLIA_SEARCH_API_KEY,
-                'Content-Type: application/json'
-            ),
+            CURLOPT_HTTPHEADER => $headers,
             // Search is interactive: fail fast and show the outage notice
             // rather than holding the page open.
             CURLOPT_CONNECTTIMEOUT => 3,

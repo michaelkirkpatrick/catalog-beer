@@ -218,6 +218,10 @@ $queries[] = $main;
 // [1] Tab counts. With no refinements one type-facet query covers every tab;
 // with refinements each tab's count must reflect what clicking it yields
 // (its own applicable filter subset), so it's one small query per tab.
+// These and the disjunctive companions below send analytics:false: they are
+// counts for the page's chrome, not searches anyone made, and without it
+// Algolia's analytics would see one visit as several searches. (Billing
+// still counts every query; that is unchanged.)
 $tabCountPlan = array();
 if(!$hasRefinements){
     $tabCountPlan['*'] = count($queries);
@@ -226,6 +230,7 @@ if(!$hasRefinements){
         'hitsPerPage' => 0,
         'attributesToHighlight' => array(),
         'facets' => array('type'),
+        'analytics' => false,
     );
 }else{
     foreach($validTypes as $tabType){
@@ -234,6 +239,7 @@ if(!$hasRefinements){
             'query' => $q,
             'hitsPerPage' => 0,
             'attributesToHighlight' => array(),
+            'analytics' => false,
         );
         $ff = srFacetFilters($tabType);
         $nf = srNumericFilters($tabType);
@@ -254,6 +260,7 @@ foreach($activeGroups as $key => $value){
         'attributesToHighlight' => array(),
         'facets' => array($facetGroups[$key]['attr']),
         'maxValuesPerFacet' => 100,
+        'analytics' => false,
     );
     $ff = srFacetFilters($type, $key);
     $nf = srNumericFilters($type);

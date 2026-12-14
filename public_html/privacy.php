@@ -52,7 +52,7 @@ echo $htmlHead->html;
             <li><strong>Usage counts.</strong> We count API requests per key per month to apply the free allowance, the spend cap, and billing.</li>
             <li><strong>Server and error logs.</strong> Like most websites, our servers record IP addresses, browser type, the pages requested, and the date and time. When something goes wrong, we also record the page, your IP address, and, if you are logged in, your account, so we can find and fix the problem.</li>
             <li><strong>Analytics.</strong> We use <a href="https://usefathom.com">Fathom Analytics</a> to count page views. Fathom does not use cookies and does not collect personal information.</li>
-            <li><strong>Search.</strong> When you search the Site, our server sends your search terms to Algolia to get results. Your IP address is not sent with them.</li>
+            <li><strong>Search.</strong> When you search the Site, our server sends your search terms to Algolia to get results, with a code made from your IP address that lets Algolia count how many people searched. The code changes every day and cannot be turned back into your IP address; your IP address itself is not sent.</li>
         </ul>
 
         <h3>Cookies</h3>
