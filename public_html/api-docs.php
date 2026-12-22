@@ -45,6 +45,7 @@ echo $htmlHead->html;
             <nav class="apidoc-toc collapse d-lg-block" id="apidoc-toc" aria-label="API reference sections">
                 <div class="list-group">
                     <a class="list-group-item list-group-item-action" href="#url"><strong>API Basics</strong></a>
+                    <a class="list-group-item list-group-item-action" href="#compression">&gt; Compression</a>
                     <a class="list-group-item list-group-item-action" href="#authentication"><strong>Authentication</strong></a>
                     <a class="list-group-item list-group-item-action" href="#errors"><strong>Errors</strong></a>
                     <a class="list-group-item list-group-item-action" href="#http-methods"><strong>HTTP Methods</strong></a>
@@ -132,6 +133,17 @@ echo $htmlHead->html;
                 <p>When making an API request, be sure to include an <code>accept: application/json</code> header. All data returned by the API will be in JSON format.</p>
 
                 <p>Similarly, when making a PUT or POST request to the API, the body of your request must be in JSON as well. Be sure to include the <code>content-type: application/json</code> header in your request.</p>
+
+                <h3 id="compression">Compression</h3>
+
+                <p>Responses can be gzip-compressed. Send an <code>accept-encoding: gzip</code> header and the response body comes back compressed, with a <code>content-encoding: gzip</code> header. Most HTTP libraries and every browser send that header and unpack the response for you, so you may already be getting compressed responses without doing anything. Command-line <code>curl</code> does not ask unless you add <code>--compressed</code>.</p>
+
+                <p>Compression matters most for long lists: <a href="#brewer-beers">all the beers made by a large brewer</a> can be over a megabyte of JSON and is about a fifth of that compressed. Without the header, responses are sent uncompressed, exactly as before.</p>
+
+<pre class="api-code">curl --compressed --location --request GET 'https://api.catalog.beer/brewer/{brewer_id}/beer'
+--header 'Accept: application/json'
+--header 'Authorization: Basic {base64_encoded_key}'
+</pre>
 
                 <h2 id="authentication">Authentication</h2>
                 <hr>
