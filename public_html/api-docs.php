@@ -1972,7 +1972,7 @@ curl -X GET \
             <tr>
                 <td><var>cursor</var><br><small class="text-muted">(optional)</small></td>
                 <td>string</td>
-                <td>An opaque string value that indicates where the results should start from. This value is returned as <var>next_cursor</var> after an initial query to the endpoint.</td>
+                <td>An opaque string value that indicates where the results should start from. This value is returned as <var>next_cursor</var> after an initial query to the endpoint. A search ranks its best matches, not every beer that mentions a word, so a very broad query (<code>ipa</code>) ends after a few thousand results; a more specific query finds what a deeper page would.</td>
             </tr>
         </tbody>
     </table>
