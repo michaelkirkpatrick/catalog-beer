@@ -1921,6 +1921,35 @@ curl -X GET \
 
                                 <pre class="api-code">GET https://api.catalog.beer/beer/count</pre>
 
+<div class="table-responsive">
+    <table class="table">
+        <thead>
+            <tr>
+                <th scope="col">Parameter</th>
+                <th scope="col">Type</th>
+                <th scope="col">Description</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><var>object</var></td>
+                <td>string</td>
+                <td>The type of object, in this case “count”.</td>
+            </tr>
+            <tr>
+                <td><var>url</var></td>
+                <td>string</td>
+                <td>The API endpoint accessed to retrieve this object. In this case: <code>/beer/count</code>.</td>
+            </tr>
+            <tr>
+                <td><var>value</var></td>
+                <td>integer</td>
+                <td>The number of beers in the database.</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
 <h4>Sample Request</h4>
 
 <pre class="api-code">
@@ -2298,7 +2327,40 @@ curl -X GET \
             <tr>
                 <td><var>admin_area</var></td>
                 <td>object or null</td>
-                <td>The region behind <var>sub_code</var>, if any: its <var>sub_code</var>, its <var>name</var> in the local language and its <var>type</var> (<var>state</var>, <var>province</var>, <var>region</var>, <var>canton</var>, and so on).</td>
+                <td>The region behind <var>sub_code</var>, or <code>null</code> when the address has no <var>sub_code</var>. See <a href="#location-admin-area">the <var>admin_area</var> field</a> below.</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<h4 id="location-admin-area">The <var>admin_area</var> Field</h4>
+
+<p>The <var>admin_area</var> field names the region an address’s <var>sub_code</var> stands for, so you can show “California” or “Antwerpen” without looking the code up. It is one row of the <a href="#location-subdivisions">subdivisions</a> list.</p>
+
+<div class="table-responsive">
+    <table class="table">
+        <thead>
+            <tr>
+                <th scope="col">Field</th>
+                <th scope="col">Type</th>
+                <th scope="col">Description</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><var>sub_code</var></td>
+                <td>string</td>
+                <td>The region’s <a href="https://www.iso.org/iso-3166-country-codes.html" target="_blank" rel="noopener">ISO 3166–2</a> code, the same value as the address’s own <var>sub_code</var>: <var>US-CA</var>, <var>BE-VAN</var>.</td>
+            </tr>
+            <tr>
+                <td><var>name</var></td>
+                <td>string</td>
+                <td>The region’s name in the local language: <var>California</var>, <var>Antwerpen</var>.</td>
+            </tr>
+            <tr>
+                <td><var>type</var></td>
+                <td>string</td>
+                <td>What kind of region it is. It is the ISO 3166–2 category in lowercase English: <var>state</var>, <var>province</var>, <var>region</var>, <var>county</var>, <var>municipality</var>, <var>canton</var>, <var>prefecture</var>, <var>department</var>, <var>autonomous community</var>, and so on.</td>
             </tr>
         </tbody>
     </table>
@@ -3357,6 +3419,42 @@ curl -X GET \
 
 <pre class="api-code">GET https://api.catalog.beer/location/countries</pre>
 
+<p>The response is a list. Each entry in <var>data</var> has the following fields, in <var>country_code</var> order.</p>
+
+<div class="table-responsive">
+    <table class="table">
+        <thead>
+            <tr>
+                <th scope="col">Field</th>
+                <th scope="col">Type</th>
+                <th scope="col">Description</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><var>country_code</var></td>
+                <td>string</td>
+                <td>The country’s two-letter <a href="https://www.iso.org/iso-3166-country-codes.html" target="_blank" rel="noopener">ISO 3166-1 alpha-2</a> code. This is the value a location’s <var>country_code</var> takes.</td>
+            </tr>
+            <tr>
+                <td><var>country_short_name</var></td>
+                <td>string</td>
+                <td>The country’s ISO short name in English.</td>
+            </tr>
+            <tr>
+                <td><var>subdivisions</var></td>
+                <td>integer</td>
+                <td>How many <a href="#location-subdivisions">subdivisions</a> the catalog holds for the country. Zero means there is no region list to offer.</td>
+            </tr>
+            <tr>
+                <td><var>calling_code</var></td>
+                <td>string</td>
+                <td>The country’s telephone calling code, with its leading plus sign: <var>+54</var>.</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
 <h4>Sample Response</h4>
 
 <pre class="api-code">
@@ -3399,7 +3497,41 @@ curl -X GET \
 
 <pre class="api-code">GET https://api.catalog.beer/location/subdivisions?country={country_code}</pre>
 
-<p>Rows are in code order. Where one level sits under another, <var>parent_code</var> says so: a Belgian province under its region, a Spanish province under its autonomous community.</p>
+<p>The response is a list that also carries the <var>country_code</var> you asked for. Each entry in <var>data</var> has the following fields, in code order.</p>
+
+<div class="table-responsive">
+    <table class="table">
+        <thead>
+            <tr>
+                <th scope="col">Field</th>
+                <th scope="col">Type</th>
+                <th scope="col">Description</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><var>sub_code</var></td>
+                <td>string</td>
+                <td>The subdivision’s ISO 3166–2 code: <var>BE-VAN</var>. This is the value an address’s <var>sub_code</var> takes.</td>
+            </tr>
+            <tr>
+                <td><var>name</var></td>
+                <td>string</td>
+                <td>The subdivision’s name in the local language.</td>
+            </tr>
+            <tr>
+                <td><var>type</var></td>
+                <td>string</td>
+                <td>What kind of subdivision it is. It is the ISO 3166–2 category in lowercase English: <var>state</var>, <var>province</var>, <var>region</var>, <var>county</var>, <var>municipality</var>, <var>canton</var>, <var>prefecture</var>, <var>department</var>, <var>autonomous community</var>, and so on.</td>
+            </tr>
+            <tr>
+                <td><var>parent_code</var></td>
+                <td>string or null</td>
+                <td>The <var>sub_code</var> of the subdivision this one sits under: a Belgian province under its region, a Spanish province under its autonomous community. <code>null</code> at the top level.</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
 
 <h4>Sample Request</h4>
 
@@ -4559,12 +4691,12 @@ curl -X GET \
             <tr>
                 <td><var>card</var></td>
                 <td>object</td>
-                <td>The default payment method on file (<var>brand</var>, <var>last4</var>, <var>exp_month</var>, <var>exp_year</var>), or <code>null</code> when billing is not enabled.</td>
+                <td>The default payment method on file, or <code>null</code> when billing is not enabled. See <a href="#billing-card">the <var>card</var> field</a> below.</td>
             </tr>
             <tr>
                 <td><var>billing_address</var></td>
                 <td>object</td>
-                <td>Where the billing address on file is: <var>country</var> (ISO 3166-1 alpha-2), <var>state</var> and <var>postal_code</var>, either of which may be <code>null</code>. <code>null</code> when no address is on file. The address is entered at Stripe when you add a payment method, and Stripe holds the rest of it; it is used to work out any sales tax.</td>
+                <td>Where the billing address on file is, or <code>null</code> when none is on file. See <a href="#billing-address">the <var>billing_address</var> field</a> below.</td>
             </tr>
             <tr>
                 <td><var>year</var>, <var>month</var></td>
@@ -4605,6 +4737,77 @@ curl -X GET \
                 <td><var>minimum_cap_until</var></td>
                 <td>string</td>
                 <td>The first day a lower cap becomes possible (<code>YYYY-MM-DD</code>, the 1st of next month) while this month’s usage sets the minimum; <code>null</code> when the minimum is <code>0</code>, or when it comes from an unrecorded previous month and will clear as soon as that charge is recorded.</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<h4 id="billing-card">The <var>card</var> Field</h4>
+
+<p>The <var>card</var> field describes the default payment method on file. The card itself is held by Stripe; these four values are all the API returns about it.</p>
+
+<div class="table-responsive">
+    <table class="table">
+        <thead>
+            <tr>
+                <th scope="col">Field</th>
+                <th scope="col">Type</th>
+                <th scope="col">Description</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><var>brand</var></td>
+                <td>string</td>
+                <td>The card’s brand, in lowercase: <code>visa</code>, <code>mastercard</code>, <code>amex</code>, <code>discover</code>, and so on.</td>
+            </tr>
+            <tr>
+                <td><var>last4</var></td>
+                <td>string</td>
+                <td>The last four digits of the card number.</td>
+            </tr>
+            <tr>
+                <td><var>exp_month</var></td>
+                <td>integer</td>
+                <td>The month the card expires (1–12).</td>
+            </tr>
+            <tr>
+                <td><var>exp_year</var></td>
+                <td>integer</td>
+                <td>The four-digit year the card expires.</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<h4 id="billing-address">The <var>billing_address</var> Field</h4>
+
+<p>The <var>billing_address</var> field says where your billing address is. You enter the address at Stripe when you add a payment method, and Stripe holds the street and city; the API keeps and returns only these three parts, which are used to work out whether sales tax applies. To change it, use <strong>Manage payment methods</strong> on your <a href="/billing">billing page</a>.</p>
+
+<div class="table-responsive">
+    <table class="table">
+        <thead>
+            <tr>
+                <th scope="col">Field</th>
+                <th scope="col">Type</th>
+                <th scope="col">Description</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><var>country</var></td>
+                <td>string</td>
+                <td>The country, as a two-letter <a href="https://www.iso.org/iso-3166-country-codes.html" target="_blank" rel="noopener">ISO 3166-1 alpha-2</a> code.</td>
+            </tr>
+            <tr>
+                <td><var>state</var></td>
+                <td>string</td>
+                <td>The state, province or region. For an address in the United States this is the two-letter code (<code>CA</code>); elsewhere it is as entered. <code>null</code> when the address has none, as with a card saved before a full address was collected.</td>
+            </tr>
+            <tr>
+                <td><var>postal_code</var></td>
+                <td>string</td>
+                <td>The postal code, as entered. <code>null</code> when the address has none.</td>
             </tr>
         </tbody>
     </table>
