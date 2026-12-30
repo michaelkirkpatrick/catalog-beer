@@ -4742,7 +4742,7 @@ curl -X GET \
     </table>
 </div>
 
-<h4 id="billing-card">The <var>card</var> Field</h4>
+<h4 id="billing-card">The Card Object</h4>
 
 <p>The <var>card</var> field describes the default payment method on file. The card itself is held by Stripe; these four values are all the API returns about it.</p>
 
@@ -4780,7 +4780,7 @@ curl -X GET \
     </table>
 </div>
 
-<h4 id="billing-address">The <var>billing_address</var> Field</h4>
+<h4 id="billing-address">The Billing Address Object</h4>
 
 <p>The <var>billing_address</var> field says where your billing address is. You enter the address at Stripe when you add a payment method, and Stripe holds the street and city; the API keeps and returns only these three parts, which are used to work out whether sales tax applies. To change it, use <strong>Manage payment methods</strong> on your <a href="/billing">billing page</a>.</p>
 

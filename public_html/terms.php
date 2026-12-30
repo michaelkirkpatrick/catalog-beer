@@ -210,7 +210,6 @@ echo $htmlHead->html;
 
         <p>You may close your account at any time from your <a href="/account">Account</a> page. Closing your account does not withdraw or terminate the license you granted in Section 4.3, does not remove Contributions already published or already distributed under CC BY 4.0, and does not cancel fees for usage you have already incurred.</p>
 
-        <?php // DRAFT for review: Section 8 is new (taxes, payment failures, refunds, price changes). ?>
         <h2>8. API Fees and Billing</h2>
         <hr>
 
