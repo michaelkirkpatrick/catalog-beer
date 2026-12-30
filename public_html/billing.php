@@ -140,6 +140,20 @@ if($api->httpcode == 200 && isset($billingData->billing_enabled)){
     if(isset($billingData->card->last4)){
         $cardLine = ucfirst($billingData->card->brand) . ' &#8226;&#8226;&#8226;&#8226; ' . $billingData->card->last4 . ' <span class="ac-row__note">(expires ' . intval($billingData->card->exp_month) . '/' . intval($billingData->card->exp_year) . ')</span>';
     }
+
+    // Billing address on file: the API reports where it is (state, postal
+    // code, country); Stripe holds the street. Absent from an API that
+    // predates 6.14.0, and null for a card saved before Checkout asked.
+    $addressLine = '';
+    if(isset($billingData->billing_address->country)){
+        $addressParts = array();
+        $statePostal = trim(($billingData->billing_address->state ?? '') . ' ' . ($billingData->billing_address->postal_code ?? ''));
+        if($statePostal !== ''){
+            $addressParts[] = $statePostal;
+        }
+        $addressParts[] = CountryCode::shortName($billingData->billing_address->country) ?? $billingData->billing_address->country;
+        $addressLine = h(implode(', ', $addressParts));
+    }
 }elseif(empty($alert->msg)){
     $alert->msg = 'Sorry, we are unable to load your billing information right now. Please try again later.';
 }
@@ -172,11 +186,15 @@ echo $htmlHead->html;
             <span class="cbf-label ac-row__label">Card</span>
             <span class="ac-row__value"><?php echo !empty($cardLine) ? $cardLine : 'On file with Stripe'; ?></span>
         </div>
+        <div class="ac-row">
+            <span class="cbf-label ac-row__label">Billing address</span>
+            <span class="ac-row__value"><?php echo !empty($addressLine) ? $addressLine : 'None on file <span class="ac-row__note">(add one under Manage payment methods)</span>'; ?></span>
+        </div>
         <form method="post" class="ac-actions">
             <?php echo csrf_field(); ?>
             <button type="submit" class="cbf-btn cbf-btn--ghost" name="submitManageCards">Manage payment methods</button>
         </form>
-        <p class="cbf-hint ac-note">Payment methods are stored and managed by Stripe&#8212;your card details never touch Catalog.beer&#8217;s servers.</p>
+        <p class="cbf-hint ac-note">Payment methods and your billing address are stored and managed by Stripe&#8212;your card details never touch Catalog.beer&#8217;s servers. We keep only the state, postal code and country of the address, to work out any sales tax.</p>
         <?php }else{ ?>
         <div class="ac-row">
             <span class="cbf-label ac-row__label">Status</span>
@@ -187,7 +205,7 @@ echo $htmlHead->html;
             <?php echo csrf_field(); ?>
             <button type="submit" class="cbf-btn" name="submitAddCard">Add a payment method</button>
         </form>
-        <p class="cbf-hint ac-note">You&#8217;ll be sent to Stripe&#8217;s secure checkout&#8212;your card details never touch Catalog.beer&#8217;s servers.</p>
+        <p class="cbf-hint ac-note">You&#8217;ll be sent to Stripe&#8217;s secure checkout, which asks for your card and billing address&#8212;your card details never touch Catalog.beer&#8217;s servers.</p>
         <?php } ?>
 
         <span class="cb-label cb-label--rule ac-sec">Usage &#8212; <?php echo $usageMonth; ?></span>

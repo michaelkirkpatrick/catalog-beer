@@ -4562,6 +4562,11 @@ curl -X GET \
                 <td>The default payment method on file (<var>brand</var>, <var>last4</var>, <var>exp_month</var>, <var>exp_year</var>), or <code>null</code> when billing is not enabled.</td>
             </tr>
             <tr>
+                <td><var>billing_address</var></td>
+                <td>object</td>
+                <td>Where the billing address on file is: <var>country</var> (ISO 3166-1 alpha-2), <var>state</var> and <var>postal_code</var>, either of which may be <code>null</code>. <code>null</code> when no address is on file. The address is entered at Stripe when you add a payment method, and Stripe holds the rest of it; it is used to work out any sales tax.</td>
+            </tr>
+            <tr>
                 <td><var>year</var>, <var>month</var></td>
                 <td>integer</td>
                 <td>The current usage period.</td>
@@ -4636,6 +4641,11 @@ curl -X GET \
     "last4": "4242",
     "exp_month": 12,
     "exp_year": 2034
+  },
+  "billing_address": {
+    "country": "US",
+    "state": "CA",
+    "postal_code": "94110"
   },
   "year": 2026,
   "month": 7,
